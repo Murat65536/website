@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WallEntryView from './WallEntryView.astro';
+import WallNav from './WallNav.astro';
+import { getWallPageHref, type WallEntry } from '../lib/wall';
+
+interface Props {
+  entries: WallEntry[];
+  allNumbers: number[];
+  currentPage: number;
+  totalPages: number;
+}
+
+const { entries, allNumbers, currentPage, totalPages } = Astro.props;
+const hasOlder = currentPage < totalPages;
+const hasNewer = currentPage > 1;
+const title = currentPage === 1 ? 'Wall' : `Wall (Page ${currentPage})`;
+
+const navProps = {
+  oldestHref: hasOlder ? getWallPageHref(totalPages) : null,
+  prevHref: hasOlder ? getWallPageHref(currentPage + 1) : null,
+  nextHref: hasNewer ? getWallPageHref(currentPage - 1) : null,
+  newestHref: hasNewer ? getWallPageHref(1) : null,
+  allNumbers,
+};
+---
+
+<BaseLayout title={title}>
+  <div class="wall-header">
+    <h1>Wall</h1>
+    <a href="/wall/rss.xml" target="_blank" rel="noopener noreferrer" class="rss-link">[RSS Feed]</a>
+  </div>
+
+  {entries.length > 0 ? (
+    <>
+      <WallNav {...navProps} />
+      <div class="wall-feed">
+        {entries.map((item) => (
+          <WallEntryView item={item} />
+        ))}
+      </div>
+      {totalPages > 1 && <WallNav {...navProps} />}
+    </>
+  ) : (
+    <p class="wall-empty">Nothing on the wall yet.</p>
+  )}
+</BaseLayout>
+
+<style>
+  .wall-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.75rem;
+  }
+
+  .rss-link {
+    font-size: 0.88rem;
+    font-family: var(--font-mono);
+  }
+
+  .wall-empty {
+    color: var(--text-muted);
+    margin-top: 1.5rem;
+  }
+</style>

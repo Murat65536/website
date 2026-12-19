@@ -1,0 +1,87 @@
+---
+import 'katex/dist/katex.min.css';
+import { render } from 'astro:content';
+import { formatWallDate, type WallEntry } from '../lib/wall';
+
+interface Props {
+  item: WallEntry;
+  headingTag?: 'h1' | 'h2';
+}
+
+const { item, headingTag = 'h2' } = Astro.props;
+const { Content } = await render(item.entry);
+const Heading = headingTag;
+const isoDate = item.date.toISOString();
+const formattedDate = formatWallDate(item.date);
+---
+
+<article class:list={['wall-entry', headingTag === 'h1' && 'wall-entry-single']}>
+  <header class="wall-entry-header">
+    <Heading class="wall-entry-heading">
+      <a href={`/wall/${item.number}`} class="wall-entry-permalink" rel="bookmark">
+        #{item.number}
+      </a>
+      <span class="wall-entry-sep" aria-hidden="true">—</span>
+      <time datetime={isoDate} title={isoDate}>{formattedDate}</time>
+    </Heading>
+  </header>
+  <div class="wall-entry-content">
+    <Content />
+  </div>
+</article>
+
+<style>
+  .wall-entry {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border-muted);
+  }
+
+  .wall-entry:first-of-type {
+    padding-top: 0.25rem;
+  }
+
+  .wall-entry-single {
+    border-bottom: none;
+    padding-top: 0;
+  }
+
+  .wall-entry-header {
+    margin-bottom: 0.75rem;
+  }
+
+  .wall-entry-heading {
+    margin: 0;
+    padding: 0;
+    border-bottom: none;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0;
+  }
+
+  .wall-entry-single .wall-entry-heading {
+    font-size: 1.05rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--border-muted);
+  }
+
+  .wall-entry-permalink {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .wall-entry-permalink:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  .wall-entry-sep {
+    margin: 0 0.4rem;
+  }
+
+  .wall-entry-content > :global(*:last-child) {
+    margin-bottom: 0;
+  }
+</style>

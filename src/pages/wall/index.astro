@@ -1,0 +1,16 @@
+---
+import WallFeedPage from '../../components/WallFeedPage.astro';
+import { getTotalWallPages, getWallEntries, WALL_PAGE_SIZE } from '../../lib/wall';
+
+const allEntries = await getWallEntries();
+const totalPages = getTotalWallPages(allEntries.length);
+const pageEntries = allEntries.slice(0, WALL_PAGE_SIZE);
+const allNumbers = allEntries.map((item) => item.number);
+---
+
+<WallFeedPage
+  entries={pageEntries}
+  allNumbers={allNumbers}
+  currentPage={1}
+  totalPages={totalPages}
+/>

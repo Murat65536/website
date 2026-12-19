@@ -1,0 +1,45 @@
+---
+import WallFeedPage from '../../../components/WallFeedPage.astro';
+import {
+  getTotalWallPages,
+  getWallEntries,
+  WALL_PAGE_SIZE,
+  type WallEntry,
+} from '../../../lib/wall';
+
+export async function getStaticPaths() {
+  const allEntries = await getWallEntries();
+  const totalPages = getTotalWallPages(allEntries.length);
+  const allNumbers = allEntries.map((item) => item.number);
+
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, idx) => {
+    const page = idx + 2;
+    const start = (page - 1) * WALL_PAGE_SIZE;
+    return {
+      params: { page: String(page) },
+      props: {
+        entries: allEntries.slice(start, start + WALL_PAGE_SIZE),
+        allNumbers,
+        currentPage: page,
+        totalPages,
+      },
+    };
+  });
+}
+
+interface Props {
+  entries: WallEntry[];
+  allNumbers: number[];
+  currentPage: number;
+  totalPages: number;
+}
+
+const { entries, allNumbers, currentPage, totalPages } = Astro.props;
+---
+
+<WallFeedPage
+  entries={entries}
+  allNumbers={allNumbers}
+  currentPage={currentPage}
+  totalPages={totalPages}
+/>

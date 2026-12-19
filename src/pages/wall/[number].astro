@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WallEntryView from '../../components/WallEntryView.astro';
+import WallNav from '../../components/WallNav.astro';
+import { getWallEntries, type WallEntry } from '../../lib/wall';
+
+export async function getStaticPaths() {
+  const entries = await getWallEntries();
+  const allNumbers = entries.map((item) => item.number);
+  const newest = entries[0];
+  const oldest = entries[entries.length - 1];
+
+  return entries.map((item, idx) => ({
+    params: { number: String(item.number) },
+    props: {
+      item,
+      newer: entries[idx - 1],
+      older: entries[idx + 1],
+      newest,
+      oldest,
+      allNumbers,
+    },
+  }));
+}
+
+interface Props {
+  item: WallEntry;
+  newer?: WallEntry;
+  older?: WallEntry;
+  newest: WallEntry;
+  oldest: WallEntry;
+  allNumbers: number[];
+}
+
+const { item, newer, older, newest, oldest, allNumbers } = Astro.props;
+---
+
+<BaseLayout
+  title={`Wall #${item.number}`}
+  type="article"
+  publishedTime={item.date}
+>
+  <div class="breadcrumb">
+    <a href="/wall">← All wall entries</a>
+  </div>
+
+  <WallNav
+    oldestHref={older ? `/wall/${oldest.number}` : null}
+    oldestLabel={older ? `|← #${oldest.number}` : '|← oldest'}
+    prevHref={older ? `/wall/${older.number}` : null}
+    prevLabel={older ? `← #${older.number}` : '← prev'}
+    nextHref={newer ? `/wall/${newer.number}` : null}
+    nextLabel={newer ? `#${newer.number} →` : 'next →'}
+    newestHref={newer ? `/wall/${newest.number}` : null}
+    newestLabel="newest →|"
+    allNumbers={allNumbers}
+    currentNumber={item.number}
+  />
+
+  <WallEntryView item={item} headingTag="h1" />
+</BaseLayout>
+
+<style>
+  .breadcrumb {
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+  }
+</style>

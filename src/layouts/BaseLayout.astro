@@ -27,6 +27,7 @@ const SiteTitleTag = isHome ? 'h1' : 'div';
 const navLinks = [
   { href: '/', label: 'Home', active: isHome },
   { href: '/blog', label: 'Blog', active: currentPath.startsWith('/blog') },
+  { href: '/wall', label: 'Wall', active: currentPath.startsWith('/wall') },
 ];
 ---
 
@@ -38,6 +39,7 @@ const navLinks = [
     <title>{fullTitle}</title>
     {canonicalURL && <link rel="canonical" href={canonicalURL} />}
     <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} – Blog`} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} – Wall`} href="/wall/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
