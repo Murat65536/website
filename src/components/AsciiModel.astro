@@ -1,0 +1,72 @@
+---
+---
+
+<figure class="ascii-model">
+  <pre
+    role="img"
+    aria-label="A rotating sci-fi helmet drawn in ASCII characters"
+    data-model="/models/helmet/helmet.bin"
+    data-base-color="/models/helmet/base.jpg"
+    data-emissive="/models/helmet/emissive.jpg"
+  ></pre>
+  <figcaption>
+    Damaged Helmet by theblueturtle_, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+  </figcaption>
+</figure>
+
+<script>
+  import { mountAsciiModel } from '../lib/ascii-model/viewer';
+
+  for (const pre of document.querySelectorAll<HTMLElement>('.ascii-model pre')) {
+    // Only fetch the model once it's about to scroll into view
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        mountAsciiModel(pre).catch((error) => {
+          console.error(error);
+          pre.closest('figure')!.hidden = true;
+        });
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(pre);
+  }
+</script>
+
+<style>
+  .ascii-model {
+    margin: 0 0 1.25rem;
+    container-type: inline-size;
+  }
+
+  pre {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    color: var(--text);
+    /* 96 columns across the full width; 40 rows tall */
+    font-size: calc(100cqi / 96 / 0.6);
+    line-height: 1.15;
+    height: calc(40 * 1.15 * 100cqi / 96 / 0.6);
+    user-select: none;
+    cursor: grab;
+    /* Horizontal drags turn the model; vertical swipes still scroll on touch screens */
+    touch-action: pan-y;
+  }
+
+  pre:active {
+    cursor: grabbing;
+  }
+
+  figcaption {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+  }
+
+  figcaption a {
+    color: inherit;
+  }
+
+</style>

@@ -26,6 +26,7 @@ const SiteTitleTag = isHome ? 'h1' : 'div';
 
 const navLinks = [
   { href: '/', label: 'Home', active: isHome },
+  { href: '/projects', label: 'Projects', active: currentPath.startsWith('/projects') },
   { href: '/blog', label: 'Blog', active: currentPath.startsWith('/blog') },
   { href: '/wall', label: 'Wall', active: currentPath.startsWith('/wall') },
 ];

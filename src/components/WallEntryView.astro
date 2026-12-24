@@ -21,7 +21,7 @@ const formattedDate = formatWallDate(item.date);
       <a href={`/wall/${item.number}`} class="wall-entry-permalink" rel="bookmark">
         #{item.number}
       </a>
-      <span class="wall-entry-sep" aria-hidden="true">—</span>
+      <span class="wall-entry-sep" aria-hidden="true">·</span>
       <time datetime={isoDate} title={isoDate}>{formattedDate}</time>
     </Heading>
   </header>
