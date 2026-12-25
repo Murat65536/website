@@ -58,3 +58,15 @@ export function scaleTranslate(s: number, offset: Vec3): Mat4 {
     offset[0] * s, offset[1] * s, offset[2] * s, 1,
   ]);
 }
+
+/** Turn about z by angle, then move to (x, y): for bodies moving in the z = 0 plane */
+export function placeInPlane(x: number, y: number, angle: number): Mat4 {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  return new Float32Array([
+    c, s, 0, 0,
+    -s, c, 0, 0,
+    0, 0, 1, 0,
+    x, y, 0, 1,
+  ]);
+}

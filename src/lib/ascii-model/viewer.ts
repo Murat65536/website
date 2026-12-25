@@ -1,3 +1,4 @@
+import { AsciiScreen } from './ascii';
 import { Renderer } from './gl';
 import { loadModel } from './model';
 import { lookAt, multiply, perspective, scaleTranslate, type Vec3 } from './math';
@@ -10,8 +11,6 @@ const DISTANCE = 1.0;
 const SPIN_SPEED = 0.3; // radians per second
 const DRAG_SPEED = 0.01; // radians per CSS pixel
 const MAX_PITCH = 1.2;
-// Sparse to dense, darkest to brightest on a dark background
-const RAMP = ' .,:;i1tfLCG08@';
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -30,7 +29,7 @@ export async function mountAsciiModel(pre: HTMLElement): Promise<void> {
     loadImage(baseColor!),
     loadImage(emissive!),
   ]);
-  const renderer = Renderer.create(model, baseImage, emissiveImage);
+  const renderer = Renderer.create([model], baseImage, emissiveImage);
   if (!renderer) {
     // Without WebGL there's nothing to show, credit included
     pre.closest('figure')!.hidden = true;
@@ -39,29 +38,10 @@ export async function mountAsciiModel(pre: HTMLElement): Promise<void> {
 
   // Unit diagonal centered on the origin
   const modelMatrix = scaleTranslate(1 / model.diagonal, [-model.center[0], -model.center[1], -model.center[2]]);
-  const width = COLS * SUPERSAMPLING;
-  const height = ROWS * SUPERSAMPLING;
+  const screen = new AsciiScreen(pre, { cols: COLS, rows: ROWS, supersampling: SUPERSAMPLING });
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let yaw = 0.6;
   let pitch = 0.12;
-  let cellAspect = 0.5;
-  const cellLight = new Float32Array(COLS * ROWS);
-  const cellCoverage = new Float32Array(COLS * ROWS);
-  const range = { lo: 0, hi: 0 };
-  let darkText = false;
-
-  const measure = () => {
-    const style = getComputedStyle(pre);
-    // Glyph width over line height, so the projection can undo the cells' tall shape
-    const probe = document.createElement('span');
-    probe.textContent = 'M'.repeat(COLS);
-    pre.append(probe);
-    cellAspect = probe.getBoundingClientRect().width / COLS / parseFloat(style.lineHeight);
-    probe.remove();
-    const [r, g, b] = style.color.match(/\d+/g)!.map(Number);
-    darkText = 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
-    if (still) draw();
-  };
 
   const draw = () => {
     const eye: Vec3 = [
@@ -69,65 +49,23 @@ export async function mountAsciiModel(pre: HTMLElement): Promise<void> {
       DISTANCE * Math.sin(pitch),
       DISTANCE * Math.cos(pitch) * Math.cos(yaw),
     ];
-    const projection = perspective(FOV, (COLS * cellAspect) / ROWS, 0.01, 100);
-    const pixels = renderer.render(width, height, {
-      viewProjection: multiply(projection, lookAt(eye, [0, 0, 0], [0, 1, 0])),
-      model: modelMatrix,
-      cameraPosition: eye,
-      // A headlight, as in dcat
-      lightDirection: eye,
-    });
-
-    const lit: number[] = [];
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 0; col < COLS; col++) {
-        let light = 0;
-        let coverage = 0;
-        for (let sy = 0; sy < SUPERSAMPLING; sy++) {
-          // readPixels returns the bottom row first
-          let i = ((height - 1 - (row * SUPERSAMPLING + sy)) * width + col * SUPERSAMPLING) * 4;
-          for (let sx = 0; sx < SUPERSAMPLING; sx++, i += 4) {
-            if (!pixels[i + 3]) continue;
-            coverage++;
-            light += 0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2];
-          }
-        }
-        const cell = row * COLS + col;
-        cellCoverage[cell] = coverage / SUPERSAMPLING ** 2;
-        cellLight[cell] = coverage ? light / coverage / 255 : 0;
-        if (cellCoverage[cell] >= 0.5) lit.push(cellLight[cell]);
-      }
-    }
-
-    // Stretch the frame's brightness over the whole ramp, ignoring outliers,
-    // and ease the range between frames so the shading doesn't flicker
-    if (lit.length) {
-      lit.sort((a, b) => a - b);
-      const lo = lit[Math.floor(lit.length * 0.03)];
-      const hi = lit[Math.floor(lit.length * 0.97)];
-      const ease = range.hi ? 0.1 : 1;
-      range.lo += (lo - range.lo) * ease;
-      range.hi += (hi - range.hi) * ease;
-    }
-    const span = Math.max(0.05, range.hi - range.lo);
-
-    let text = '';
-    for (let cell = 0; cell < ROWS * COLS; cell++) {
-      const level = Math.min(1, Math.max(0, (cellLight[cell] - range.lo) / span));
-      // Ink stands for light on a dark page and for shadow on a light one; the
-      // floor keeps the darkest parts of the model from vanishing
-      const ink = (0.08 + 0.92 * (darkText ? 1 - level : level)) * cellCoverage[cell];
-      text += RAMP[Math.round(ink * (RAMP.length - 1))];
-      if (cell % COLS === COLS - 1) text += '\n';
-    }
-    pre.textContent = text;
+    const projection = perspective(FOV, screen.aspect, 0.01, 100);
+    screen.show(
+      renderer.render(screen.width, screen.height, {
+        viewProjection: multiply(projection, lookAt(eye, [0, 0, 0], [0, 1, 0])),
+        cameraPosition: eye,
+        // A headlight, as in dcat
+        lightDirection: eye,
+        draws: [{ mesh: 0, model: modelMatrix }],
+      }),
+    );
   };
 
-  measure();
-  // Follow theme switches and font loading
-  new MutationObserver(measure).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => requestAnimationFrame(measure));
-  document.fonts?.ready.then(measure);
+  // The spin loop redraws on its own; a still frame needs redrawing by hand
+  if (still) {
+    screen.onChange(draw);
+    draw();
+  }
 
   // Drag to turn the model; it holds still while held
   let drag: { x: number; y: number; id: number } | null = null;

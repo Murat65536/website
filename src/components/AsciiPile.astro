@@ -1,0 +1,39 @@
+---
+---
+
+<figure class="ascii-pile">
+  <pre role="img" aria-label="Blocky 3D fours and zeros falling and piling up, drawn in ASCII characters"></pre>
+</figure>
+
+<script>
+  import { mountAsciiPile } from '../lib/ascii-model/pile';
+
+  for (const pre of document.querySelectorAll<HTMLElement>('.ascii-pile pre')) {
+    try {
+      mountAsciiPile(pre);
+    } catch (error) {
+      console.error(error);
+      pre.closest('figure')!.hidden = true;
+    }
+  }
+</script>
+
+<style>
+  .ascii-pile {
+    margin: 0 0 1.25rem;
+    container-type: inline-size;
+  }
+
+  pre {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    color: var(--text);
+    /* 96 columns across the full width; 32 rows tall */
+    font-size: calc(100cqi / 96 / 0.6);
+    line-height: 1.15;
+    height: calc(32 * 1.15 * 100cqi / 96 / 0.6);
+    user-select: none;
+  }
+</style>

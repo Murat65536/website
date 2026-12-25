@@ -20,7 +20,7 @@ out vec2 vUv;
 void main() {
   vec4 world = model * vec4(position, 1.0);
   worldPosition = world.xyz;
-  // The model matrix is a uniform scale plus translation
+  // The model matrix is a rotation, uniform scale and translation
   worldNormal = mat3(model) * normal;
   vUv = uv;
   gl_Position = viewProjection * world;
@@ -34,6 +34,7 @@ in vec3 worldNormal;
 in vec2 vUv;
 uniform sampler2D baseColor;
 uniform sampler2D emissive;
+uniform float shade;
 uniform vec3 cameraPosition;
 uniform vec3 lightDirection;
 uniform vec4 fillLight;
@@ -45,7 +46,7 @@ out vec4 outColor;
 void main() {
   vec3 n = normalize(worldNormal);
   vec3 view = normalize(cameraPosition - worldPosition);
-  vec3 diffuse = texture(baseColor, vUv).rgb;
+  vec3 diffuse = texture(baseColor, vUv).rgb * shade;
 
   vec3 light = normalize(lightDirection);
   float key = max(dot(n, light), 0.0);
@@ -62,60 +63,80 @@ void main() {
 
 export interface FrameParams {
   viewProjection: Mat4;
-  model: Mat4;
   cameraPosition: Vec3;
   lightDirection: Vec3;
+  /** What to draw: an index into the renderer's meshes, where, and how light (default 1) */
+  draws: { mesh: number; model: Mat4; shade?: number }[];
 }
 
-/** Renders the model off screen and reads each frame back for encoding. */
+interface Mesh {
+  vertexArray: WebGLVertexArrayObject;
+  indexCount: number;
+}
+
+/** Renders meshes off screen and reads each frame back for encoding. */
 export class Renderer {
   private canvas = document.createElement('canvas');
   private gl: WebGL2RenderingContext;
   private program: WebGLProgram;
   private uniforms: Record<string, WebGLUniformLocation | null> = {};
-  private indexCount: number;
+  private meshes: Mesh[] = [];
   private pixels = new Uint8Array(0);
 
-  static create(model: Model, baseColor: HTMLImageElement, emissive: HTMLImageElement): Renderer | null {
+  /** Without textures the meshes are plain white and don't glow. */
+  static create(
+    models: Model[],
+    baseColor: HTMLImageElement | null = null,
+    emissive: HTMLImageElement | null = null,
+  ): Renderer | null {
     const renderer = new Renderer();
-    return renderer.init(model, baseColor, emissive) ? renderer : null;
+    return renderer.init(models, baseColor, emissive) ? renderer : null;
   }
 
   private constructor() {
     this.gl = this.canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false })!;
     this.program = null!;
-    this.indexCount = 0;
   }
 
-  private init(model: Model, baseColor: HTMLImageElement, emissive: HTMLImageElement): boolean {
+  private init(models: Model[], baseColor: HTMLImageElement | null, emissive: HTMLImageElement | null): boolean {
     const { gl } = this;
     if (!gl) return false;
     this.program = link(gl, VERTEX_SHADER, FRAGMENT_SHADER);
     for (const name of [
       'viewProjection', 'model', 'cameraPosition', 'lightDirection',
-      'fillLight', 'rimLight', 'skyColor', 'groundColor', 'baseColor', 'emissive',
+      'fillLight', 'rimLight', 'skyColor', 'groundColor', 'baseColor', 'emissive', 'shade',
     ]) {
       this.uniforms[name] = gl.getUniformLocation(this.program, name);
     }
 
-    gl.bindVertexArray(gl.createVertexArray());
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, model.vertices, gl.STATIC_DRAW);
-    const stride = 8 * 4;
-    for (const [location, size, offset] of [[0, 3, 0], [1, 3, 12], [2, 2, 24]]) {
-      gl.enableVertexAttribArray(location);
-      gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offset);
+    for (const model of models) {
+      const vertexArray = gl.createVertexArray()!;
+      gl.bindVertexArray(vertexArray);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, model.vertices, gl.STATIC_DRAW);
+      const stride = 8 * 4;
+      for (const [location, size, offset] of [[0, 3, 0], [1, 3, 12], [2, 2, 24]]) {
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offset);
+      }
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, model.indices, gl.STATIC_DRAW);
+      this.meshes.push({ vertexArray, indexCount: model.indices.length });
     }
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, model.indices, gl.STATIC_DRAW);
-    this.indexCount = model.indices.length;
 
+    // Without an image, one pixel of a flat colour: white to light, black to not glow
+    const flat = [[255, 255, 255, 255], [0, 0, 0, 255]];
     for (const [unit, image] of [baseColor, emissive].entries()) {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      if (image) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      } else {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(flat[unit]));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      }
     }
 
     gl.enable(gl.DEPTH_TEST);
@@ -139,7 +160,6 @@ export class Renderer {
     const light = normalize(frame.lightDirection);
     const fill = normalize([-light[0], -light[1] - 0.2, -light[2]]);
     gl.uniformMatrix4fv(u.viewProjection, false, frame.viewProjection);
-    gl.uniformMatrix4fv(u.model, false, frame.model);
     gl.uniform3fv(u.cameraPosition, frame.cameraPosition);
     gl.uniform3fv(u.lightDirection, light);
     gl.uniform4f(u.fillLight, fill[0], fill[1], fill[2], FILL_LIGHT_INTENSITY);
@@ -148,7 +168,13 @@ export class Renderer {
     gl.uniform3fv(u.groundColor, HEMISPHERE_GROUND);
     gl.uniform1i(u.baseColor, 0);
     gl.uniform1i(u.emissive, 1);
-    gl.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0);
+    for (const { mesh, model, shade = 1 } of frame.draws) {
+      const { vertexArray, indexCount } = this.meshes[mesh];
+      gl.bindVertexArray(vertexArray);
+      gl.uniformMatrix4fv(u.model, false, model);
+      gl.uniform1f(u.shade, shade);
+      gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_SHORT, 0);
+    }
 
     const size = width * height * 4;
     if (this.pixels.length !== size) this.pixels = new Uint8Array(size);
