@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShareBars from '../components/ShareBars.astro';
 import { getPreciseAge } from '../lib/age';
 import { wakatime as stats, chess, github, codeforces as cf } from '../data/stats.json';
 
@@ -18,9 +19,9 @@ const age = getPreciseAge(BIRTH_DATE);
     <p><span class="label">Tracked Since:</span> {stats.since}</p>
     <p><span class="label">Daily Average:</span> {stats.dailyAverageHours} hrs</p>
     <p><span class="label">Last 30 Days:</span> {stats.last30DaysHours} hrs</p>
-    <p><span class="label">Languages:</span> {stats.languages.map(l => `${l.name} (${l.hours.toLocaleString()} hrs)`).join(', ')}</p>
-    <p><span class="label">Editors:</span> {stats.editors.map(e => `${e.name} (${e.hours.toLocaleString()} hrs)`).join(', ')}</p>
-    <p><span class="label">Operating Systems:</span> {stats.os.map(o => `${o.name} (${o.hours.toLocaleString()} hrs)`).join(', ')}</p>
+    <ShareBars label="Languages" items={stats.languages} />
+    <ShareBars label="Editors" items={stats.editors} />
+    <ShareBars label="Operating Systems" items={stats.os} />
     <p><span class="label">GitHub Contributions:</span> <a href={github.url} target="_blank" rel="noopener noreferrer">{github.contributions.toLocaleString()}</a> in the past year</p>
     <p class="footnote">See the <a href="/coding-activity-chart">Coding Activity Chart</a> for a more comprehensive breakdown of coding stats.</p>
 
@@ -40,11 +41,7 @@ const age = getPreciseAge(BIRTH_DATE);
 </BaseLayout>
 
 <style>
-  /* Keep the compact look of the page while using proper heading levels */
-  h1 {
-    font-size: 1.2rem;
-    margin-top: 2rem;
-  }
+  /* Keep the compact look of the sections while using proper heading levels */
   h2 {
     font-size: 1rem;
     border-bottom: none;

@@ -1,0 +1,107 @@
+---
+// One whole split into parts, as a ranked list: each row's bar is its share of the
+// total, so a full track would be every hour. One colour, since the names carry
+// identity; the figures are text, so the table reads the same without the bars.
+interface Props {
+  label: string;
+  items: { name: string; hours: number; percent: number }[];
+}
+
+const { label, items } = Astro.props;
+---
+
+<table class="shares">
+  <caption>{label}</caption>
+  <!-- The same columns in every table, so all the bars on a page line up -->
+  <colgroup>
+    <col class="name-col" />
+    <col />
+    <col class="figure-col" />
+  </colgroup>
+  <thead class="visually-hidden">
+    <tr><th scope="col">Name</th><th scope="col">Share</th><th scope="col">Hours</th></tr>
+  </thead>
+  <tbody>
+    {items.map(({ name, hours, percent }) => (
+      <tr>
+        <th scope="row">{name}</th>
+        <td class="bar-cell">
+          <span class="track" aria-hidden="true"><span class="fill" style={`width: ${percent}%`}></span></span>
+          <span class="visually-hidden">{percent}%</span>
+        </td>
+        <td class="figure">{hours.toLocaleString()} hrs</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  .shares {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-bottom: 1.25rem;
+  }
+
+  .name-col {
+    width: 8.5rem;
+  }
+
+  .figure-col {
+    width: 6.5rem;
+  }
+
+  caption {
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 600;
+    padding-bottom: 0.3rem;
+  }
+
+  th[scope='row'] {
+    text-align: left;
+    font-weight: 400;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0.15rem 1rem 0.15rem 0;
+  }
+
+  .bar-cell {
+    padding: 0;
+  }
+
+  .track {
+    display: block;
+    height: 6px;
+    background: var(--border-muted);
+    border-radius: 3px;
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    min-width: 6px;
+    background: var(--text-muted);
+    border-radius: 3px;
+  }
+
+  .figure {
+    font-size: 0.95rem;
+    white-space: nowrap;
+    text-align: right;
+    padding-left: 1rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
