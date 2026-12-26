@@ -32,12 +32,29 @@ const graphs = [
   },
 ];
 
-// Newest first
+// Newest first, each with a screenshot in public/images
 const earlierRenderers = [
-  { name: 'Renderer', url: 'https://github.com/Murat65536/Renderer', description: 'A 3D rendering engine that runs completely in the terminal.' },
-  { name: 'JRender', url: 'https://github.com/Murat65536/JRender', description: 'A 3D rendering engine in Java, without any external libraries.' },
-  { name: 'Java-Raycasting', url: 'https://github.com/Murat65536/Java-Raycasting', description: 'A basic ray caster in Java with textures.' },
-  { name: 'AutoHotkey-3D-Rendering-Engine', url: 'https://github.com/Murat65536/AutoHotkey-3D-Rendering-Engine', description: 'A 3D rendering engine made in AutoHotkey.' },
+  {
+    name: 'Renderer',
+    url: 'https://github.com/Murat65536/Renderer',
+    description: 'A 3D rendering engine that runs completely in the terminal.',
+    image: '/images/renderer.jpg',
+    alt: 'Blender monkey resting on brick textured terrain, rendered in a terminal',
+  },
+  {
+    name: 'JRender',
+    url: 'https://github.com/Murat65536/JRender',
+    description: 'A 3D rendering engine in Java, without any external libraries.',
+    image: '/images/jrender.jpg',
+    alt: 'Textured tree and cube on a black background',
+  },
+  {
+    name: 'Java-Raycasting',
+    url: 'https://github.com/Murat65536/Java-Raycasting',
+    description: 'A basic ray caster in Java with textures.',
+    image: '/images/java-raycasting.jpg',
+    alt: 'A pixel-textured room with stone, ore and gravel walls under a cloudy sky',
+  },
 ];
 ---
 
@@ -49,16 +66,20 @@ const earlierRenderers = [
     <AsciiModel />
     <ul class="projects">
       {dcat.map(({ name, url, description }) => (
-        <li><a href={url}>{name}</a>: {description}</li>
+        <li><a href={url} target="_blank" rel="noopener noreferrer">{name}</a>: {description}</li>
       ))}
     </ul>
   </section>
 
   <section>
     <h2>Earlier renderers</h2>
-    <ul class="projects">
-      {earlierRenderers.map(({ name, url, description }) => (
-        <li><a href={url}>{name}</a>: {description}</li>
+    <ul class="gallery">
+      {earlierRenderers.map(({ name, url, description, image, alt }) => (
+        <li>
+          <img src={image} width="960" height="600" loading="lazy" alt={alt} />
+          <a href={url} target="_blank" rel="noopener noreferrer">{name}</a>
+          <p>{description}</p>
+        </li>
       ))}
     </ul>
   </section>
@@ -66,11 +87,11 @@ const earlierRenderers = [
   <section>
     <h2>somsed</h2>
     <p>A programming language that compiles to Desmos graphs.</p>
-    <ul class="graphs">
+    <ul class="gallery">
       {graphs.map(({ name, url, image, alt }) => (
         <li>
           <img src={image} width="960" height="600" loading="lazy" alt={alt} />
-          <a href={url}>{name}</a>
+          <a href={url} target="_blank" rel="noopener noreferrer">{name}</a>
         </li>
       ))}
     </ul>
@@ -97,8 +118,8 @@ const earlierRenderers = [
     padding: 0;
   }
 
-  /* Rows of three on a wide screen, fewer as it narrows */
-  .graphs {
+  /* Screenshots in rows of three on a wide screen, fewer as it narrows */
+  .gallery {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 1.25rem 0.75rem;
@@ -106,12 +127,12 @@ const earlierRenderers = [
     padding: 0;
   }
 
-  .graphs li {
+  .gallery li {
     margin: 0;
     font-size: 0.9rem;
   }
 
-  .graphs img {
+  .gallery img {
     display: block;
     width: 100%;
     height: auto;
@@ -119,6 +140,11 @@ const earlierRenderers = [
     aspect-ratio: 16 / 10;
     object-fit: cover;
     margin-bottom: 0.35rem;
+  }
+
+  .gallery p {
+    margin: 0.15rem 0 0;
+    color: var(--text-muted);
   }
 
 </style>
