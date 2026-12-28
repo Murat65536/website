@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 
 const SITE_NAME = 'Murat Bayraktar';
@@ -44,6 +45,9 @@ const navLinks = [
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
+
+    <Font cssVariable="--font-martian-mono" preload />
+    <Font cssVariable="--font-atkinson" preload={[{ style: 'normal' }]} />
 
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:type" content={type} />
