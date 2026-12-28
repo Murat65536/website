@@ -112,6 +112,28 @@ const earlierRenderers = [
       ))}
     </ul>
   </section>
+
+  <section>
+    <h2>Wescavator</h2>
+    <ul class="gallery single">
+      <li>
+        <video src="/videos/wescavator.mp4" poster="/images/wescavator.jpg" width="1280" height="720" loop muted playsinline disablepictureinpicture preload="none" aria-label="A robot on a simulated FRC field, collecting yellow balls and shooting them in an arc into the blue hub, shown in AdvantageScope" />
+        <a href="https://github.com/Murat65536/Wescavator" target="_blank" rel="noopener noreferrer">Wescavator</a>
+        <p>Simulation code for team 1038's 2026 FRC robot.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Tungsten</h2>
+    <ul class="gallery single">
+      <li>
+        <video src="/videos/tungsten.mp4" poster="/images/tungsten.jpg" width="1092" height="574" loop muted playsinline disablepictureinpicture preload="none" aria-label="A Minecraft parkour course of stone blocks, with the planned path drawn over it in green" />
+        <a href="https://github.com/Murat65536/Tungsten" target="_blank" rel="noopener noreferrer">Tungsten</a>
+        <p>A Minecraft mod that can find and follow complex paths.</p>
+      </li>
+    </ul>
+  </section>
 </BaseLayout>
 
 <script>
@@ -181,6 +203,15 @@ const earlierRenderers = [
   .gallery p {
     margin: 0.15rem 0 0;
     color: var(--text-muted);
+  }
+
+  /* A lone video takes the full width, in its own shape */
+  .single {
+    grid-template-columns: 1fr;
+  }
+
+  .single video {
+    aspect-ratio: auto;
   }
 
 </style>
