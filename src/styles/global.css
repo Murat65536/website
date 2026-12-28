@@ -1,24 +1,30 @@
 :root {
   --bg: #fafafa;
   --bg-card: #ffffff;
-  --text: #1f2328;
-  --text-muted: #656d76;
-  --border: #d0d7de;
-  --border-muted: #e5e7eb;
-  --link: #0969da;
-  --link-visited: #8250df;
-  --code-bg: #f6f8fa;
-  --tag-bg: #eff1f3;
-  --tag-text: #424a53;
+  --text: #1c1b19;
+  --text-muted: #67635b;
+  --border: #d3d0c9;
+  --border-muted: #e6e4df;
+  /* The blue of a flat normal map: a surface facing straight at you. Too light to
+     read as text on a pale page, so it's only ever a fill behind dark text, or a line. */
+  --accent: #8c8cff;
+  --on-accent: #1c1b19;
+  /* Lines need to be deeper to show up on the light background */
+  --accent-line: #6a6af0;
+  --code-bg: #f3f2ef;
+  --tag-bg: #eeede9;
+  --tag-text: #45423c;
   --callout-theorem-bg: #f6fcf8;
   --callout-theorem-border: #2da44e;
   --callout-proof-bg: #f8fafc;
   --callout-proof-border: #64748b;
-  --callout-note-bg: #f6f8fa;
-  --callout-note-border: #0969da;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-  --font-serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --callout-note-bg: #f3f2ef;
+  --callout-note-border: var(--accent-line);
+  --font-sans: var(--font-atkinson);
+  --font-mono: var(--font-martian-mono);
+  /* Code and ASCII art stay on the system's font, which has the block and braille
+     characters they're drawn with, all the same width */
+  --font-code: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --content-width: 720px;
 }
 
@@ -26,42 +32,40 @@
   :root:not([data-theme="light"]) {
     --bg: #181818;
     --bg-card: #222222;
-    --text: #e6edf3;
-    --text-muted: #848d97;
+    --text: #e9e6df;
+    --text-muted: #9a958b;
     --border: #383838;
     --border-muted: #282828;
-    --link: #58a6ff;
-    --link-visited: #bc8cff;
+    --accent-line: var(--accent);
     --code-bg: #222222;
     --tag-bg: #282828;
-    --tag-text: #c9d1d9;
+    --tag-text: #cfcbc2;
     --callout-theorem-bg: #121d15;
     --callout-theorem-border: #238636;
     --callout-proof-bg: #222222;
     --callout-proof-border: #475569;
     --callout-note-bg: #222222;
-    --callout-note-border: #1f6feb;
+    --callout-note-border: var(--accent);
   }
 }
 
 :root[data-theme="dark"] {
   --bg: #181818;
   --bg-card: #222222;
-  --text: #e6edf3;
-  --text-muted: #848d97;
+  --text: #e9e6df;
+  --text-muted: #9a958b;
   --border: #383838;
   --border-muted: #282828;
-  --link: #58a6ff;
-  --link-visited: #bc8cff;
+  --accent-line: var(--accent);
   --code-bg: #222222;
   --tag-bg: #282828;
-  --tag-text: #c9d1d9;
+  --tag-text: #cfcbc2;
   --callout-theorem-bg: #121d15;
   --callout-theorem-border: #238636;
   --callout-proof-bg: #222222;
   --callout-proof-border: #475569;
   --callout-note-bg: #222222;
-  --callout-note-border: #1f6feb;
+  --callout-note-border: var(--accent);
 }
 
 *, *::before, *::after {
@@ -76,7 +80,14 @@ html {
   color: var(--text);
   line-height: 1.65;
   font-size: 16px;
+  /* Labels are condensed; headings widen themselves */
+  font-stretch: 75%;
   -webkit-text-size-adjust: 100%;
+}
+
+/* Browsers reset this on buttons */
+button {
+  font-stretch: inherit;
 }
 
 body {
@@ -118,15 +129,14 @@ header.site-header {
 }
 
 .site-title {
-  font-size: 1.5rem;
+  font-family: var(--font-mono);
+  font-stretch: 112.5%;
+  /* Shrinks a little on phones, to stay on one line with the theme button */
+  font-size: clamp(1rem, 5vw, 1.2rem);
   font-weight: 700;
   color: var(--text);
   text-decoration: none;
-  letter-spacing: -0.02em;
-}
-
-.site-title:hover {
-  text-decoration: underline;
+  letter-spacing: -0.04em;
 }
 
 nav.site-nav {
@@ -139,24 +149,36 @@ nav.site-nav {
 
 .nav-links {
   display: flex;
-  gap: 1.25rem;
+  gap: 0.25rem;
   list-style: none;
   padding-left: 0;
+  /* Line the first label up with the text below, not its padding */
+  margin: 0 0 0 -0.6rem;
+}
+
+.nav-links li {
   margin-bottom: 0;
 }
 
 .nav-links a {
+  display: block;
+  padding: 0.3rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.4;
   color: var(--text-muted);
   text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 500;
 }
 
-.nav-links a:hover,
-.nav-links a.active {
+.nav-links a:hover {
   color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  background-color: var(--tag-bg);
+  box-shadow: none;
+}
+
+.nav-links a.active {
+  color: var(--on-accent);
+  background-color: var(--accent);
 }
 
 .theme-toggle-btn {
@@ -164,10 +186,10 @@ nav.site-nav {
   border: 1px solid var(--border);
   color: var(--text-muted);
   padding: 0.2rem 0.55rem;
-  border-radius: 4px;
-  font-size: 0.8rem;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   cursor: pointer;
-  font-family: inherit;
 }
 
 .theme-toggle-btn:hover {
@@ -178,29 +200,50 @@ nav.site-nav {
 /* Typography */
 h1, h2, h3, h4, h5, h6 {
   color: var(--text);
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-weight: 700;
   line-height: 1.3;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
-h1 { font-size: 1.85rem; margin-top: 0; }
-h2 { font-size: 1.45rem; border-bottom: 1px solid var(--border-muted); padding-bottom: 0.35rem; }
-h3 { font-size: 1.2rem; }
+h1 { font-size: 1.6rem; font-stretch: 112.5%; margin-top: 0; letter-spacing: -0.05em; }
+h2 { font-size: 1.2rem; font-stretch: 100%; border-bottom: 1px solid var(--border-muted); padding-bottom: 0.35rem; }
+h3 { font-size: 1rem; font-stretch: 87.5%; }
 
 p {
   margin-bottom: 1.25rem;
 }
 
 a {
-  color: var(--link);
+  color: inherit;
   text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 
-a:hover {
-  text-decoration: underline;
+/* Reverse video, like the selected line in a terminal program */
+a:hover,
+.post-row:hover .post-title-link {
+  color: var(--on-accent);
+  background-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+  text-decoration-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--on-accent);
+  background-color: var(--accent);
 }
 
 /* Lists */
@@ -231,18 +274,7 @@ li {
   margin-left: -0.75rem;
   margin-right: -0.75rem;
   border-bottom: 1px solid var(--border-muted);
-  border-radius: 4px;
   cursor: pointer;
-  transition: background-color 0.12s ease;
-}
-
-.post-row:hover {
-  background-color: var(--code-bg);
-}
-
-.post-row:hover .post-title-link {
-  color: var(--link);
-  text-decoration: underline;
 }
 
 .post-row-main {
@@ -304,7 +336,6 @@ li {
   background-color: var(--tag-bg);
   color: var(--tag-text);
   padding: 0.1rem 0.45rem;
-  border-radius: 3px;
   position: relative;
   z-index: 2;
 }
@@ -318,7 +349,7 @@ li {
 }
 
 .article-title {
-  font-size: 2rem;
+  font-size: clamp(1.5rem, 6vw, 2rem);
   margin-bottom: 0.5rem;
 }
 
@@ -367,21 +398,19 @@ li {
 
 /* Code & Pre */
 code {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 0.9em;
   background-color: var(--code-bg);
   border: 1px solid var(--border-muted);
   padding: 0.15em 0.35em;
-  border-radius: 3px;
 }
 
 pre {
   margin: 1.5rem 0;
   padding: 1rem 1.25rem;
-  border-radius: 5px;
   border: 1px solid var(--border);
   overflow-x: auto;
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 0.88rem;
   line-height: 1.5;
 }
@@ -394,24 +423,25 @@ pre code {
 }
 
 /* Shiki Dual Theme Handling */
+.astro-code {
+  background-color: var(--code-bg) !important;
+}
+
 html:not([data-theme="dark"]) .astro-code,
 html:not([data-theme="dark"]) .astro-code span {
   color: var(--shiki-light) !important;
-  background-color: var(--shiki-light-bg) !important;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) .astro-code,
   html:not([data-theme="light"]) .astro-code span {
     color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
   }
 }
 
 html[data-theme="dark"] .astro-code,
 html[data-theme="dark"] .astro-code span {
   color: var(--shiki-dark) !important;
-  background-color: var(--shiki-dark-bg) !important;
 }
 
 /* Blockquotes */

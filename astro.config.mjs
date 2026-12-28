@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
@@ -14,6 +14,46 @@ export default defineConfig({
     mdx(),
     // /about only redirects to the home page
     sitemap({ filter: (page) => !page.endsWith('/about/') }),
+  ],
+  fonts: [
+    {
+      // Headings, navigation and labels. Its width axis sets the hierarchy: wide
+      // for titles, condensed for small print.
+      provider: fontProviders.local(),
+      name: 'Martian Mono',
+      cssVariable: '--font-martian-mono',
+      fallbacks: ['ui-monospace', 'Menlo', 'Consolas', 'monospace'],
+      options: {
+        variants: [
+          {
+            src: ['@fontsource-variable/martian-mono/files/martian-mono-latin-wdth-normal.woff2'],
+            weight: '100 800',
+            stretch: '75% 112.5%',
+            style: 'normal',
+          },
+        ],
+      },
+    },
+    {
+      provider: fontProviders.local(),
+      name: 'Atkinson Hyperlegible Next',
+      cssVariable: '--font-atkinson',
+      fallbacks: ['system-ui', 'sans-serif'],
+      options: {
+        variants: [
+          {
+            src: ['@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2'],
+            weight: '200 800',
+            style: 'normal',
+          },
+          {
+            src: ['@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-italic.woff2'],
+            weight: '200 800',
+            style: 'italic',
+          },
+        ],
+      },
+    },
   ],
   markdown: {
     processor: unified({

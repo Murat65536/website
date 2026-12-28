@@ -102,8 +102,17 @@ function formatDate(date: Date) {
     text-decoration: none;
   }
 
+  /* Only the title lights up, not the label above it */
+  .post-nav-link:hover {
+    color: inherit;
+    background: none;
+    box-shadow: none;
+  }
+
   .post-nav-link:hover span:last-child {
-    text-decoration: underline;
+    color: var(--on-accent);
+    background-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
   }
 
   .post-nav-newer {
