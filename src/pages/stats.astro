@@ -10,50 +10,84 @@ const age = getPreciseAge(BIRTH_DATE);
 <BaseLayout title="Stats">
   <article>
     <h1>Stats</h1>
-    <p><span class="label">Age:</span> <span id="age" data-birth-date={BIRTH_DATE}>{age}</span> yrs</p>
-    <p><span class="label">Gender:</span> Male</p>
-    <p><span class="label">Height:</span> 6 ft</p>
-    <p><span class="label">Operating System:</span> NixOS</p>
-    <p><span class="label">Keyboard:</span> Ferris Sweep</p>
-    <p><span class="label">Keyboard Layout:</span> Colemak-DH (matrix)</p>
+    <dl>
+      <div><dt>Age</dt><dd><span id="age" data-birth-date={BIRTH_DATE}>{age}</span> yrs</dd></div>
+      <div><dt>Gender</dt><dd>Male</dd></div>
+      <div><dt>Height</dt><dd>6 ft</dd></div>
+      <div><dt>Operating System</dt><dd>NixOS</dd></div>
+      <div><dt>Keyboard</dt><dd>Ferris Sweep</dd></div>
+      <div><dt>Keyboard Layout</dt><dd>Colemak-DH (matrix)</dd></div>
+    </dl>
 
     <h2>Coding Activity</h2>
-    <p><span class="label">Total Time:</span> {stats.totalHours.toLocaleString()} hrs</p>
-    <p><span class="label">Tracked Since:</span> {stats.since}</p>
-    <p><span class="label">Daily Average:</span> {stats.dailyAverageHours} hrs</p>
-    <p><span class="label">Last 30 Days:</span> {stats.last30DaysHours} hrs</p>
+    <dl>
+      <div><dt>Total Time</dt><dd>{stats.totalHours.toLocaleString()} hrs</dd></div>
+      <div><dt>Tracked Since</dt><dd>{stats.since}</dd></div>
+      <div><dt>Daily Average</dt><dd>{stats.dailyAverageHours} hrs</dd></div>
+      <div><dt>Last 30 Days</dt><dd>{stats.last30DaysHours} hrs</dd></div>
+    </dl>
     <ShareBars label="Languages" items={stats.languages} />
     <ShareBars label="Editors" items={stats.editors} />
     <ShareBars label="Operating Systems" items={stats.os} />
-    <p><span class="label">GitHub Contributions:</span> <a href={github.url} target="_blank" rel="noopener noreferrer">{github.contributions.toLocaleString()}</a> in the past year</p>
+    <dl>
+      <div><dt>GitHub Contributions</dt><dd><a href={github.url} target="_blank" rel="noopener noreferrer">{github.contributions.toLocaleString()}</a> in the past year</dd></div>
+    </dl>
     <p class="footnote">See the <a href="/coding-activity-chart">Coding Activity Chart</a> for a more comprehensive breakdown of coding stats.</p>
 
     <h2>Chess</h2>
-    <p><span class="label">Handle:</span> <a href={chess.url} target="_blank" rel="noopener noreferrer">{chess.username}</a></p>
-    <p><span class="label">Rapid Rating:</span> {chess.rapid}</p>
-    <p><span class="label">Blitz Rating:</span> {chess.blitz}</p>
-    <p><span class="label">Bullet Rating:</span> {chess.bullet}</p>
+    <dl>
+      <div><dt>Handle</dt><dd><a href={chess.url} target="_blank" rel="noopener noreferrer">{chess.username}</a></dd></div>
+      <div><dt>Rapid Rating</dt><dd>{chess.rapid}</dd></div>
+      <div><dt>Blitz Rating</dt><dd>{chess.blitz}</dd></div>
+      <div><dt>Bullet Rating</dt><dd>{chess.bullet}</dd></div>
+    </dl>
 
     <h2>Competitive Programming</h2>
-    <p><span class="label">Handle:</span> <a href={cf.url} target="_blank" rel="noopener noreferrer">{cf.handle}</a></p>
-    <p><span class="label">Rating:</span> {cf.rating}</p>
-    <p><span class="label">Max Rating:</span> {cf.maxRating}</p>
-    <p><span class="label">Rank:</span> {cf.rank}</p>
-    <p><span class="label">Problems Solved:</span> {cf.problemsSolved}</p>
+    <dl>
+      <div><dt>Handle</dt><dd><a href={cf.url} target="_blank" rel="noopener noreferrer">{cf.handle}</a></dd></div>
+      <div><dt>Rating</dt><dd>{cf.rating}</dd></div>
+      <div><dt>Max Rating</dt><dd>{cf.maxRating}</dd></div>
+      <div><dt>Rank</dt><dd>{cf.rank}</dd></div>
+      <div><dt>Problems Solved</dt><dd>{cf.problemsSolved}</dd></div>
+    </dl>
   </article>
 </BaseLayout>
 
 <style>
-  /* Keep the compact look of the sections while using proper heading levels */
+  /* One edge down the whole page: every value, and every bar, starts at the same place */
+  article {
+    --label-width: 11rem;
+  }
+
+  @media (max-width: 30rem) {
+    article {
+      --label-width: 10rem;
+    }
+  }
+
   h2 {
-    font-size: 1rem;
-    border-bottom: none;
-    padding-bottom: 0;
+    margin-top: 2.5rem;
   }
-  .label {
+
+  dl {
+    margin-bottom: 1.5rem;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: var(--label-width) 1fr;
+    align-items: baseline;
+    padding: 0.1rem 0;
+  }
+
+  dt {
     color: var(--text-muted);
-    font-weight: 600;
   }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+
   .footnote {
     color: var(--text-muted);
     font-size: 0.85rem;

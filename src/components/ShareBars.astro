@@ -44,17 +44,29 @@ const { label, items } = Astro.props;
   }
 
   .name-col {
-    width: 8.5rem;
+    width: var(--label-width, 8.5rem);
   }
 
   .figure-col {
     width: 6.5rem;
   }
 
+  /* On phones the bars need the room more */
+  @media (max-width: 30rem) {
+    .name-col {
+      width: 7rem;
+    }
+
+    .figure-col {
+      width: 5.5rem;
+    }
+  }
+
   caption {
     text-align: left;
     color: var(--text-muted);
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
     padding-bottom: 0.3rem;
   }
 
@@ -76,15 +88,13 @@ const { label, items } = Astro.props;
     display: block;
     height: 6px;
     background: var(--border-muted);
-    border-radius: 3px;
   }
 
   .fill {
     display: block;
     height: 100%;
     min-width: 6px;
-    background: var(--text-muted);
-    border-radius: 3px;
+    background: var(--accent-line);
   }
 
   .figure {
