@@ -1,0 +1,38 @@
+---
+// The dotted background behind every page
+---
+
+<div class="texture" aria-hidden="true">
+  <canvas></canvas>
+</div>
+
+<script>
+  import { mountDither } from '../lib/dither';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.texture canvas');
+  const content = document.getElementById('main-content');
+  if (canvas && content) mountDither(canvas, content);
+</script>
+
+<style>
+  .texture {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  canvas {
+    display: block;
+    color: var(--accent-line);
+    opacity: 0.1;
+    image-rendering: pixelated;
+  }
+
+  @media print {
+    .texture {
+      display: none;
+    }
+  }
+</style>
