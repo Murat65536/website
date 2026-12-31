@@ -16,7 +16,6 @@ const graphs = [
     description: 'A simple recreation of Minecraft in the 3D Desmos calculator',
     video: '/videos/somsed-minecraft.mp4',
     image: '/images/somsed-voxelisle.jpg',
-    alt: 'A Minecraft clone, rendered in the Desmos 3D calculator',
   },
   {
     name: 'City flight simulation',
@@ -24,7 +23,6 @@ const graphs = [
     description: "Flight through a city in the 2D Desmos calculator",
     video: '/videos/somsed-cityflight.mp4',
     image: '/images/somsed-cityflight.jpg',
-    alt: 'Flying down a city street between buildings, trees, and cars, drawn in the Desmos 2D calculator',
   },
   {
     name: 'Doom map render',
@@ -32,7 +30,6 @@ const graphs = [
     description: 'The first level of Doom in the 2D Desmos calculator',
     video: '/videos/somsed-vector.mp4',
     image: '/images/somsed-vector.jpg',
-    alt: 'A simple render of the first level in Doom, drawn in the Desmos 2D calculator',
   },
   {
     name: 'Nature cube',
@@ -40,7 +37,6 @@ const graphs = [
     description: 'A block of nature in the 3D Desmos Calculator',
     video: '/videos/somsed-naturecube.mp4',
     image: '/images/somsed-naturecube.jpg',
-    alt: 'A turning cube of countryside with trees, a pond, and layers of soil and rock beneath, rendered in the Desmos 3D calculator',
   },
 ];
 
@@ -52,7 +48,6 @@ const earlierRenderers = [
     description: 'A 3D rendering engine that runs completely in the terminal.',
     video: '/videos/renderer.mp4',
     image: '/images/renderer.jpg',
-    alt: 'Blender monkey resting on brick textured terrain, rendered in a terminal',
   },
   {
     name: 'JRender',
@@ -60,7 +55,6 @@ const earlierRenderers = [
     description: 'A 3D rendering engine in Java, without any external libraries.',
     video: '/videos/jrender.mp4',
     image: '/images/jrender-teapot.jpg',
-    alt: 'Textured teapot and cube on a black background',
   },
   {
     name: 'Java-Raycasting',
@@ -68,7 +62,6 @@ const earlierRenderers = [
     description: 'A basic ray caster in Java with textures.',
     video: '/videos/java-raycasting.mp4',
     image: '/images/java-raycasting.jpg',
-    alt: 'A pixel-textured room with stone, ore and gravel walls under a cloudy sky',
   },
 ];
 ---
@@ -89,9 +82,9 @@ const earlierRenderers = [
   <section>
     <h2>Earlier renderers</h2>
     <ul class="gallery">
-      {earlierRenderers.map(({ name, url, description, video, image, alt }) => (
+      {earlierRenderers.map(({ name, url, description, video, image }) => (
         <li>
-          <video src={video} poster={image} width="960" height="600" loop muted playsinline disablepictureinpicture preload="none" aria-label={alt} />
+          <video src={video} poster={image} width="960" height="600" loop muted playsinline disablepictureinpicture preload="none" />
           <a href={url} target="_blank" rel="noopener noreferrer">{name}</a>
           <p>{description}</p>
         </li>
@@ -103,9 +96,9 @@ const earlierRenderers = [
     <h2>somsed</h2>
     <p>A programming language that compiles to Desmos graphs.</p>
     <ul class="gallery">
-      {graphs.map(({ name, url, description, video, image, alt }) => (
+      {graphs.map(({ name, url, description, video, image }) => (
         <li>
-          <video src={video} poster={image} width="960" height="600" loop muted playsinline disablepictureinpicture preload="none" aria-label={alt} />
+          <video src={video} poster={image} width="960" height="600" loop muted playsinline disablepictureinpicture preload="none" />
           <a href={url} target="_blank" rel="noopener noreferrer">{name}</a>
           <p>{description}</p>
         </li>
@@ -113,13 +106,24 @@ const earlierRenderers = [
     </ul>
   </section>
 
+  <section id="nixos">
+    <h2>NixOS</h2>
+    <ul class="gallery single">
+      <li>
+        <video src="/videos/nixos.mp4" poster="/images/nixos.jpg" width="1280" height="720" loop muted playsinline disablepictureinpicture preload="none" />
+        <a href="https://github.com/Murat65536/nixos-config" target="_blank" rel="noopener noreferrer">nixos-config</a>
+        <p>Personal dotfiles</p>
+      </li>
+    </ul>
+  </section>
+
   <section>
     <h2>Wescavator</h2>
     <ul class="gallery single">
       <li>
-        <video src="/videos/wescavator.mp4" poster="/images/wescavator.jpg" width="1280" height="720" loop muted playsinline disablepictureinpicture preload="none" aria-label="A robot on a simulated FRC field, collecting yellow balls and shooting them in an arc into the blue hub, shown in AdvantageScope" />
+        <video src="/videos/wescavator.mp4" poster="/images/wescavator.jpg" width="1280" height="720" loop muted playsinline disablepictureinpicture preload="none" />
         <a href="https://github.com/Murat65536/Wescavator" target="_blank" rel="noopener noreferrer">Wescavator</a>
-        <p>Simulation code for team 1038's 2026 FRC robot.</p>
+        <p>Simulation code for team 1038's 2026 FRC robot</p>
       </li>
     </ul>
   </section>
@@ -128,9 +132,9 @@ const earlierRenderers = [
     <h2>Tungsten</h2>
     <ul class="gallery single">
       <li>
-        <video src="/videos/tungsten.mp4" poster="/images/tungsten.jpg" width="1092" height="574" loop muted playsinline disablepictureinpicture preload="none" aria-label="A Minecraft parkour course of stone blocks, with the planned path drawn over it in green" />
+        <video src="/videos/tungsten.mp4" poster="/images/tungsten.jpg" width="1092" height="574" loop muted playsinline disablepictureinpicture preload="none" />
         <a href="https://github.com/Murat65536/Tungsten" target="_blank" rel="noopener noreferrer">Tungsten</a>
-        <p>A Minecraft mod that can find and follow complex paths.</p>
+        <p>A Minecraft mod that can find and follow complex paths</p>
       </li>
     </ul>
   </section>
@@ -139,9 +143,9 @@ const earlierRenderers = [
     <h2>Terraria</h2>
     <ul class="gallery single">
       <li>
-        <video src="/videos/terraria.mp4" poster="/images/terraria.jpg" width="1280" height="720" loop muted playsinline disablepictureinpicture preload="none" aria-label="A Terraria character fighting slimes in a valley with a sword and bow, then digging into a mineshaft and lighting it with torches" />
+        <video src="/videos/terraria.mp4" poster="/images/terraria.jpg" width="1280" height="720" loop muted playsinline disablepictureinpicture preload="none" />
         <a href="https://github.com/Murat65536/Terraria" target="_blank" rel="noopener noreferrer">Terraria</a>
-        <p>A recreation of Terraria in Python with Pygame.</p>
+        <p>A recreation of Terraria in Python with Pygame</p>
       </li>
     </ul>
   </section>
