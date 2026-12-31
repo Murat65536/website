@@ -403,6 +403,8 @@ code {
   background-color: var(--code-bg);
   border: 1px solid var(--border-muted);
   padding: 0.15em 0.35em;
+  /* Long unbroken strings, like escape sequences, wrap instead of running off a phone */
+  overflow-wrap: anywhere;
 }
 
 pre {
